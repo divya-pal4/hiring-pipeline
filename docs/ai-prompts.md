@@ -209,3 +209,21 @@ upcoming/past/cancelled interviews, meaningful timelines, creation dates over 13
 - 14 mutation checks, all caught: ON CONFLICT removed (4 tests failed), "already seeded" skip removed (4), opening natural key ignored (3), hires landing last month (3), this-week interviews landing next week (3), archive step removed (8), flag ignored (2) or any value enabling it (2), skip mode failing instead of skipping (1), start-chain order wrong (1) or demo seed missing (1), `render.yaml` committing a value for the flag (1), a plan that skips a stage (the seed aborts before writing; every test is skipped because the setup fails, which is the intended behaviour), and a Hired candidate left stalled-eligible (6).
 - The deployment simulation covered: first boot on an empty database (10 migrations, 5 users, 19 applications), the dashboard, alerts, list, CSV and an interviewer's restricted view through the production server; a restart with the same flags (nothing duplicated); a restart with flags off (skipped); and demo data enabled without the users (exit 1, server not started, zero rows written).
 **What I could not verify:** the same flow on the real Render and Neon (as before). Also, "dates age" is a design limit, not something a test can fix.
+
+### 12. UI review and restyle (after deployment planning)
+**Prompt (summary):** After a UI review of the working app, restyle in a first phase (design tokens, sidebar shell, login card, badges, mobile cards for the table) and fix a few small bugs (one date format, an accurate time-zone note, no link to `#`). Server code untouched.
+**What I got:** nine small commits on a branch, the tests and the production build passing.
+**What was wrong or needed a decision:** one server test failed only because `SESSION_SECRET` was not set in my shell (not a regression). An accidental change to `server/package-lock.json` from an install was reverted. I merged the branch myself.
+
+### 13. Investigate 10-30 second API responses (read-only)
+**Prompt (summary):** Investigate why API requests take 10-30 seconds when switching tabs on the live app. Check the slow routes and their queries, sequential queries, connection pool settings, repeated calls, N+1 queries. Do not change files, run migrations or seeds, or commit.
+**What I got:** a report with file and line references: no pool options, per-request session and user queries, the session touch on every request, sequential requests on the candidate page, a 60 second alert poll.
+**What was wrong and corrected:** my first diagnosis (Render cold start plus a heavy start command) was incomplete, and I had assumed the browser talked to Render directly. Pasted dev-server logs showed local DNS failures (`EAI_AGAIN`) in the Vite proxy, which explained the slow local runs. On the live site the real cause was the database being in Singapore and the server in Oregon (see D63). I checked this by comparing both regions in the Render and Neon dashboards and by timings before and after the move.
+
+### 14. Deploy the new UI, move the database, demo logins
+**Prompt (summary):** Get the restyled UI onto the live site, move Neon to the same region as Render, and fix the demo login.
+**What happened:** the live site showed the old UI because the work was on a branch and Render deploys `main`; I merged and pushed. After the database move the login failed because the new database was empty and the seed flags were off; setting `SEED_PASSWORD` and the two seed flags for one deploy created the accounts and data, then I switched them off again.
+
+### 15. Second restyle and the interviewer home page
+**Prompt (summary):** The page for interviewers showed an empty welcome with a debug line and the look felt generic. Fix the home page and the health line, and change the look (dark sidebar with a green accent).
+**What I got:** two commits: interviewers are redirected to My applications and the debug line is gone (D65), and the colour tokens and sidebar styles changed (D64). I checked the pages at desktop and phone widths with a headless browser against fake API data (the "Invalid Date" in one screenshot came from my fake data, not the app).

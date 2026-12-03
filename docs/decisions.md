@@ -5,7 +5,7 @@ you picked one. At least five entries. For each: what you chose, what you reject
 one entry must be a decision you later reversed — say what changed your mind. It can be any entry
 below, not necessarily the last one; add a **Later reversed:** line to whichever one it is.
 
-The log below contains 62 numbered decisions (D1-D62), in the order they were made. Each one says what was chosen, what was rejected and why.
+The log below contains 65 numbered decisions (D1-D65), in the order they were made. Each one says what was chosen, what was rejected and why.
 (The five empty "Decision 1-5" template entries that came with the assignment were removed: the log replaces them.)
 
 **Decisions I later reversed or replaced** (the brief asks for at least one):
@@ -373,3 +373,19 @@ The log below contains 62 numbered decisions (D1-D62), in the order they were ma
 - **Chose:** accept that "interviews this week" and "hires this month" fall to 0 once the week or month ends, and document it (seed shortly before submitting).
 - **Rejected:** re-dating demo rows on every start (needs UPDATEs on existing rows and on immutable events, which the design forbids) or a refresh that deletes.
 - **Why:** consistent with "never delete or reset". Cost: a reviewer opening the demo weeks later sees fewer current-period numbers.
+
+### D63: Put the Neon database in the same region as the Render service
+- **Chose:** a new Neon project in AWS US West 2 (Oregon), next to the Render web service (Oregon), and the same schema and demo data seeded again.
+- **Rejected:** keeping the Singapore database and tuning queries first; adding a connection pooler; moving Render instead (the free plan region is fixed per service).
+- **Why:** API calls took 3-15 seconds. Every request makes at least four sequential database round trips (session lookup, user lookup, the handler's queries, the session update), so each trip across the Pacific was multiplied. After the move the same calls took about 0.3-0.9 s. **Later reversed:** my first explanation was wrong (I blamed Render's cold start and the local dev proxy); the region mismatch only became clear after comparing both regions in the dashboards.
+- **Cost:** the demo data had to be seeded again (D62 applies from the new seed date). Query tuning (pool options, skipping the session touch, running independent queries together) is left as a documented next step.
+
+### D64: Plain CSS with design tokens for the restyle, no UI library
+- **Chose:** one stylesheet using CSS variables (colours, type scale, spacing, radius), a small set of shared React components (badges, avatar, page header, icons), and a mobile card layout for the applications table.
+- **Rejected:** Tailwind, a component library (MUI, shadcn), or restyling each page separately.
+- **Why:** no new dependency or build step to explain; one place to change the look. The first theme was indigo, which looked generic, so it was changed to a dark green sidebar with a green accent in a single edit of the variables.
+
+### D65: Interviewers go straight to "My applications"
+- **Chose:** the home route redirects interviewers to the applications list, and the sidebar shows no separate Home link for them; I also removed the "API health" debug line left over from the scaffold.
+- **Rejected:** keeping a welcome page with nothing on it, or building a separate interviewer dashboard.
+- **Why:** an interviewer's only job here is their own assigned candidates, and the server already limits what they can see. Less code and nothing to explain beyond the redirect.

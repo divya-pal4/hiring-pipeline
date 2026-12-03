@@ -1,17 +1,16 @@
 # Submission
 
-> **Status when this was written:** all 10 required goals are implemented and tested (**320 automated tests pass, the production build succeeds**).
-> **The application has not been deployed yet.** Everything needed to deploy is in the repository and was rehearsed locally, but nothing has been run on Render or Neon. Every place that must be filled in after deployment (or by me personally) is marked `[YOUR INPUT: ...]`.
+> **Status:** all 10 required goals are implemented and tested (**320 automated tests pass, the production build succeeds**) and the application is **deployed** on Render (web service) with Neon (PostgreSQL), both on free tiers. Places that only I can fill in are marked `[YOUR INPUT: ...]`.
 
 ## Links
 
-- **GitHub repository:** https://github.com/divya-pal4/hiring-pipeline (public). The work is on the branch `claude/determined-bardeen-h5gip3`, which is the repository's default branch at the time of writing.
-- **Live application:** `[YOUR INPUT: the live Render URL (https://<your-service>.onrender.com). Not deployed yet: add it here after deploying and checking /api/health.]`
+- **GitHub repository:** https://github.com/divya-pal4/hiring-pipeline (public). The work is on the `main` branch.
+- **Live application:** https://hiring-pipeline-xlgl.onrender.com (health check: https://hiring-pipeline-xlgl.onrender.com/api/health)
 
 ## Notes for the reviewer
 
-- **Cold starts (free tier).** The plan is Render's free web service and Neon's free PostgreSQL. A free Render service **sleeps after about 15 minutes without traffic, and the first request afterwards can take up to a minute** while it restarts (the start command re-checks migrations and seeds, which is quick when nothing changed). Neon also suspends an idle database and wakes it on the next query, adding a second or two. A slow first load is therefore expected and is not a broken deployment: wait and retry. Login sessions are stored in the database, so a sleep does not sign anyone out.
-- **Demo data ages.** The demo openings, applications, interviews and history are created relative to the moment they are first seeded and never move afterwards. The dashboard's "interviews this week" and "hires this month" show 3 and 3 right after seeding and fall to 0 once that week or month ends; the stalled alerts keep growing older. `[YOUR INPUT: the date you seeded the live database.]` Anything can still be created by hand.
+- **Cold starts (free tier).** The plan is Render's free web service and Neon's free PostgreSQL. A free Render service **sleeps after about 15 minutes without traffic, and the first request afterwards can take up to a minute** while it restarts (the start command re-checks migrations; the seed flags are switched off after the first deploy so restarts are quick). Neon also suspends an idle database and wakes it on the next query, adding a second or two. The Neon database is in the same region as the Render service (US West, Oregon): an earlier setup with the database in Singapore made every API call take 3-15 seconds because each request makes several sequential queries, and moving it fixed that (D63). A slow first load is therefore expected and is not a broken deployment: wait and retry. Login sessions are stored in the database, so a sleep does not sign anyone out.
+- **Demo data ages.** The demo openings, applications, interviews and history are created relative to the moment they are first seeded and never move afterwards. The dashboard's "interviews this week" and "hires this month" show 3 and 3 right after seeding and fall to 0 once that week or month ends; the stalled alerts keep growing older. The live database was seeded on 2026-12-03, so the "this week" and "this month" numbers will have dropped by the time you look; the stalled alerts and charts still work. Anything can still be created by hand.
 - **Where the brief was open to interpretation** I chose and wrote it down ([docs/decisions.md](docs/decisions.md)). The ones a reviewer is most likely to wonder about: *active applications* = not rejected and the opening is not archived (Hired counts); *open positions* = openings that are not archived; *interviews this week* = real, non-cancelled interviews scheduled in the Monday-to-Sunday week (UTC), including earlier days of that week; *a hire this month* = moved to Hired this month and still hired and not rejected; the *CSV export* contains open applications only (not rejected, opening not archived); **Hired candidates never raise a stalled alert** (a deliberate departure from the literal "any application", D54); all dates and weeks are UTC.
 - **Login rate limit:** 10 failed attempts per 15 minutes per IP address, kept in memory (a restart resets it).
 - **No signup or password reset:** the five accounts below are created by a seed command at startup from environment variables; the brief does not ask for account management.
@@ -41,7 +40,7 @@ Sign in as `interviewer1@demo.test` to see only their four assigned candidates (
 | Backend | Node.js 22, Express 5, Zod 4, bcrypt, express-session + connect-pg-simple, express-rate-limit | Simple to explain end to end. Zod validates every request body and query; sessions live in PostgreSQL so they can be revoked and survive restarts. |
 | Database | PostgreSQL with plain SQL migrations (`pg`, no ORM) | The brief rewards rules that cannot be bypassed: constraints, unique indexes, a composite foreign key and triggers are clearest in raw SQL. |
 | Tests | Vitest and Supertest against a separate PostgreSQL test database | The rules that matter live partly in the database, so tests run against a real one. |
-| Hosting (planned, **not done yet**) | Render web service (free) and Neon PostgreSQL (free) | One service serving the API and the React build means one origin: no CORS and simple cookies. |
+| Hosting | Render web service (free) and Neon PostgreSQL (free), both in US West (Oregon) | One service serving the API and the React build means one origin: no CORS and simple cookies. |
 
 ## Architecture
 
@@ -57,7 +56,7 @@ browser (React SPA) --HTTPS--> one Express service --TLS--> PostgreSQL
 - **Permissions are server-side:** `requireAuth`, `requireRole` and `requireApplicationAccess` read the user and role from the database on every request. An interviewer asking for an application they are not on gets 404, and every recruiter-only route answers 403.
 - **Deployment:** `npm run start:render` migrates, then (only if the flags are set) seeds the demo accounts and demo data, then starts. There is no seed endpoint.
 
-Details: [docs/architecture.md](docs/architecture.md), [docs/schema.md](docs/schema.md) (with an ER diagram), [docs/decisions.md](docs/decisions.md) (62 decisions, including the five I reversed or replaced).
+Details: [docs/architecture.md](docs/architecture.md), [docs/schema.md](docs/schema.md) (with an ER diagram), [docs/decisions.md](docs/decisions.md) (65 decisions, including the five I reversed or replaced).
 
 ## Goal checklist
 
@@ -73,7 +72,7 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/schema.md](docs/sch
 | 8 | Dashboard | Done | Four KPI cards, breakdown by opening and by stage, 13-week chart with empty weeks included, all aggregated in PostgreSQL on a UTC clock. KPI definitions are interpretations of the brief and are documented (see the notes above). |
 | 9 | History you cannot rewrite | Done | Timeline of creation, stage changes (old, new, who), rejections, reinstatements, panel and interview changes and feedback. Immutable at the database level (triggers), there is no API to edit or delete it, and recruiters cannot either. Alert dismissals are stored but are not shown on the timeline. |
 | 10 | Stalled-application alerts | Done | More than 10 days (strictly) in a stage, not rejected, opening not archived; alerts page, count badge in the navigation, dismiss per application; a dismissal is tied to the stage-entry time, so it does not hide a later stall after a stage change or reinstatement. **Deviation:** Hired candidates are excluded (D54). |
-| - | *The brief's hosting requirement:* free hosting, a live URL, seeded demo data, demo credentials | **Not done yet** | Prepared and rehearsed locally: `render.yaml`, start command, opt-in seeds for accounts and demo data, deployment guide. Not run on Render or Neon. `[YOUR INPUT: update this row after deploying, or describe what you tried and where it broke.]` |
+| - | *The brief's hosting requirement:* free hosting, a live URL, seeded demo data, demo credentials | Done | Live at https://hiring-pipeline-xlgl.onrender.com on Render free + Neon free, with seeded demo accounts and data (see the credentials below). Free-tier cold starts apply (see the notes above). |
 
 ## What was checked, and how
 
@@ -82,7 +81,7 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/schema.md](docs/sch
 - **Mutation checks:** after most steps I temporarily broke one rule at a time and confirmed the tests failed (94 such checks across the steps, listed in [docs/ai-prompts.md](docs/ai-prompts.md)). A few rules turned out to be covered by only one test; those are noted there.
 - **Browser walkthroughs:** for both roles, with a scripted headless browser against the production build (this found a real bug that the unit tests had missed, D50).
 - **Local simulation of the deployment:** build and start with `NODE_ENV=production` on an empty database, restarts, flags off and the failure case. This found and fixed four problems that would only have appeared on the host (D55).
-- **Not verified:** anything on the real Render and Neon; the React code has no automated tests.
+- **Live checks:** after deploying I signed in as both roles on the live site and checked the pages and response times in the browser (about 0.3-0.9 s per call once warm, after moving the database next to the server). **Not covered by automated tests:** the React code.
 
 ## How much time did you actually spend?
 
@@ -94,9 +93,9 @@ For reference only, and not a substitute: the feature commits (from the first sc
 
 In order of value:
 
-1. **Deploy and verify on the real hosts:** Render and Neon, then the whole flow in a browser, and record the live URL and results here.
+1. **Keep the free host awake and cheaper to query:** an external uptime ping on the static home page (not the database), connection-pool settings and fewer sequential queries per request (found while investigating the slowness).
 2. **Frontend tests:** component tests for the forms and the bulk-selection logic, and a few end-to-end tests of the main journeys (right now the interface is checked only by scripted walkthroughs).
-3. **A real design pass:** accessibility, keyboard use, responsive layouts and consistent feedback messages; the interface is deliberately plain.
+3. **More design work:** a first restyle is done (sidebar layout, badges, mobile cards, a dark green theme); still to do are column sorting from the table headers, a fuller accessibility check and keyboard testing.
 4. **Search that scales:** `pg_trgm` indexes for the name/email search and keyset pagination, which are the first things to break at 100 times the data.
 5. **Account management:** password change, a recruiter-managed user list, and a persistent, per-account login throttle instead of the in-memory one.
 6. **Richer history:** show dismissals on the timeline, store before/after values for edits (today only the field names), tie feedback to a specific interview and add structured scorecards (a stretch idea in the brief).
@@ -104,10 +103,10 @@ In order of value:
 
 ## What are you least happy with in this codebase, and why?
 
-- **The frontend is the weakest part.** It has no automated tests, minimal styling, a few React-hook lint warnings, and some repeated fetch-and-reload code across the pages. I put correctness of rules, permissions and the database first, as the brief says, and the interface got what was left.
+- **The frontend is the weakest part.** It has no automated tests, a few React-hook lint warnings, and some repeated fetch-and-reload code across the pages. I put correctness of rules, permissions and the database first, as the brief says, and the interface got what was left.
 - **Some code is repeated in small ways:** each route file has its own id-validation helper, and a few response shapes are built in more than one place. It is harmless but not tidy.
 - **Several definitions are my interpretation** of an ambiguous brief (what "active" and "open" mean, whether interviews earlier this week count, that Hired never alerts, that a closed-but-not-archived opening still counts as an open position). They are written down and easy to flip, but a reviewer may have meant something else.
 - **Some history is stored as text.** Reschedule and cancel entries keep their times inside the timeline's text, and "details updated" lists which fields changed but not their old values, so the timeline cannot be queried by interview time or show what a name used to be.
 - **The demo data decays** (it is dated relative to when it was seeded) and cannot be refreshed without a new database, because the seed deliberately never deletes anything.
-- **It is not deployed,** so the most important operational question (does it behave on the real free tiers?) is still unanswered.
-- **The documentation is long.** 62 decisions and a detailed prompt log are honest, but a reader has to know where to start; [README.md](README.md) and this file are meant to be that start.
+- **Free-tier behaviour:** the app is deployed, but the free Render service still sleeps when idle, and each request makes several sequential database queries (session, user, handler, session update). It is fast when the database is in the same region, but I did not tune the pool or reduce those queries.
+- **The documentation is long.** 65 decisions and a detailed prompt log are honest, but a reader has to know where to start; [README.md](README.md) and this file are meant to be that start.
