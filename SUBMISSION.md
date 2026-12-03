@@ -85,7 +85,7 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/schema.md](docs/sch
 
 ## How much time did you actually spend?
 
-I started on 29 November by reading the problem statement and working out what the 10 goals required. Over the next days I chose the tech stack, the structure and the layout (planning, no code yet). I started writing the code on 3 December, working with Claude as an assistant. Some steps were completed earlier on my machine and were only committed later, which is why the commit history starts and ends on 3 December and does not show my earlier days. After the first version, I spent the evening of 3 December on the live deployment, fixing the slow API (the database was in a different region from the server), restyling the interface and finishing these documents. In total I spent about 12-13 hours: roughly 2-3 hours planning from 29 November, 4-5 hours building and testing, and 2-3 hours on deployment, fixes and documentation.
+I did all of the work on 3 December 2026, in one long day, and it took me about 7-10 hours in total. I read the problem statement and chose the tech stack, structure and layout, then built the application with Claude as an assistant. After the first working version I deployed it on Render and Neon, fixed the slow API responses (the database was in a different region from the server), restyled the interface and finished the documentation. The commit times (about 08:25 onwards on 3 December) match this: they show when I committed, and the later commits are the deployment fixes, the restyle and the documents.
 
 ## What would you do next, with another 12 hours?
 
