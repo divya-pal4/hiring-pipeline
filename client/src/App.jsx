@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
-import { api } from './api.js'
 import { AlertsProvider, useAlerts } from './AlertsContext.jsx'
 import { useAuth } from './AuthContext.jsx'
-import { Avatar, Icon, PageHeader } from './components.jsx'
+import { Avatar, Icon } from './components.jsx'
 import Login from './Login.jsx'
 import Alerts from './Alerts.jsx'
 import ApplicationDetail from './ApplicationDetail.jsx'
@@ -33,7 +32,7 @@ function ProtectedLayout() {
       <aside id="sidebar" className={menuOpen ? 'sidebar open' : 'sidebar'}>
         <span className="brand"><span className="brand-mark" aria-hidden="true" />Hiring Pipeline</span>
         <nav aria-label="Main" onClick={closeMenu}>
-          <NavLink to="/" end><Icon name="dashboard" />{isRecruiter ? 'Dashboard' : 'Home'}</NavLink>
+          {isRecruiter && <NavLink to="/" end><Icon name="dashboard" />Dashboard</NavLink>}
           {isRecruiter && <NavLink to="/openings"><Icon name="openings" />Openings</NavLink>}
           <NavLink to="/applications"><Icon name="applications" />{isRecruiter ? 'Applications' : 'My applications'}</NavLink>
           {isRecruiter && <AlertsLink />}
@@ -71,25 +70,11 @@ function RecruiterOnly({ children }) {
   return user.role === 'recruiter' ? children : <main><p>This page is for recruiters only.</p></main>
 }
 
-// Interviewers land here (the dashboard is recruiter-only).
-function Home() {
-  const { user } = useAuth()
-  const [health, setHealth] = useState('checking...')
-  useEffect(() => {
-    api('/health').then((d) => setHealth(JSON.stringify(d))).catch(() => setHealth('server unreachable'))
-  }, [])
-  return (
-    <main>
-      <PageHeader title={`Welcome, ${user.name}`} description="Your assigned candidates are under My applications." />
-      <p className="muted">API health: {health}</p>
-    </main>
-  )
-}
-
-// Recruiters get the dashboard; interviewers a plain welcome page.
+// Recruiters land on the dashboard; interviewers only have their own applications,
+// so they are sent straight there.
 function Landing() {
   const { user } = useAuth()
-  return user.role === 'recruiter' ? <Dashboard /> : <Home />
+  return user.role === 'recruiter' ? <Dashboard /> : <Navigate to="/applications" replace />
 }
 
 export default function App() {
