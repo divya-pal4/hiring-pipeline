@@ -1,0 +1,33 @@
+# Render Blueprint: ONE web service. Express serves the API and the built React app on the same origin.
+# Nothing secret is in this file: values marked `sync: false` are typed into the Render dashboard.
+services:
+  - type: web
+    name: hiring-pipeline
+    runtime: node
+    plan: free
+    # NODE_ENV=production is set below and applies to the build too; install:all therefore installs the client's
+    # build tools explicitly (--include=dev), otherwise `vite` would be skipped and the build would fail.
+    buildCommand: npm run install:all && npm run build
+    # 1) apply database migrations (safe to repeat; a failure stops the deploy before the server starts)
+    # 2) create the demo accounts, only if SEED_DEMO_USERS=true
+    # 3) create the demo openings/applications/interviews, only if SEED_DEMO_DATA=true (needs the accounts from step 2)
+    # 4) start the server
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false # the Neon connection string (direct, not the pooler)
+      - key: DATABASE_SSL
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true # Render generates a random value
+      - key: SEED_DEMO_USERS
+        sync: false # "true" on the first deploy to create the demo accounts
+      - key: SEED_PASSWORD
+        sync: false # the demo accounts' password (>= 10 characters)
+      - key: SEED_DEMO_DATA
+        sync: false # "true" to add demo openings, applications, interviews and history (safe to repeat)

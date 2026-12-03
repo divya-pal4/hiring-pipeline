@@ -1,0 +1,20 @@
+{
+  "name": "hiring-pipeline",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client --include=dev",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "migrate": "npm run migrate --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "test": "npm test --prefix server",
+    "seed:if-enabled": "npm run seed:if-enabled --prefix server",
+    "start:render": "npm run migrate && npm run seed:if-enabled && npm run seed:demo-data:if-enabled && npm start",
+    "seed:demo-data": "npm run seed:demo-data --prefix server",
+    "seed:demo-data:if-enabled": "npm run seed:demo-data:if-enabled --prefix server"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}
