@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from './api.js'
-import { date, label } from './format.js'
+import { dateUTC, label } from './format.js'
 
 const shortDate = (yyyyMmDd) =>
   new Date(`${yyyyMmDd}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -48,7 +48,7 @@ export default function Dashboard() {
       </section>
       <p>
         <small>
-          Week: Monday {date(period.week_start)} to Sunday {date(new Date(new Date(period.week_end).getTime() - 1))}, month starting {date(period.month_start)}. All times UTC.
+          Week: Monday {dateUTC(period.week_start)} to Sunday {dateUTC(new Date(new Date(period.week_end).getTime() - 1))}, month starting {dateUTC(period.month_start)}. Weeks and months are counted in UTC; other times on this site are shown in your local time.
           Active = not rejected and the opening is not archived. Hires = moved to Hired this month and still hired.
         </small>
       </p>

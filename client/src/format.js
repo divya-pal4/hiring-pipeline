@@ -1,7 +1,13 @@
 export const STAGES = ['applied', 'screening', 'interview', 'offer', 'hired']
 export const label = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '')
-export const date = (iso) => new Date(iso).toLocaleDateString()
-export const dateTime = (iso) => new Date(iso).toLocaleString()
+
+// One fixed format on every machine ("2 Dec 2026"), not the browser's locale.
+// date/dateTime show the viewer's local time; dateUTC is for boundaries the server counts in UTC.
+const DATE = { day: 'numeric', month: 'short', year: 'numeric' }
+export const date = (iso) => new Date(iso).toLocaleDateString('en-GB', DATE)
+export const dateUTC = (iso) => new Date(iso).toLocaleDateString('en-GB', { ...DATE, timeZone: 'UTC' })
+// no seconds: "2 Dec 2026, 17:50"
+export const dateTime = (iso) => new Date(iso).toLocaleString('en-GB', { ...DATE, hour: '2-digit', minute: '2-digit', hour12: false })
 
 // Interview events keep their times as ISO text; show them in the viewer's local time.
 const localize = (text) => text.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, (iso) => dateTime(iso))
