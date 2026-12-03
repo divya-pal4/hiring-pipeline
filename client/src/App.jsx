@@ -3,7 +3,7 @@ import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { api } from './api.js'
 import { AlertsProvider, useAlerts } from './AlertsContext.jsx'
 import { useAuth } from './AuthContext.jsx'
-import { Avatar, Icon } from './components.jsx'
+import { Avatar, Icon, PageHeader } from './components.jsx'
 import Login from './Login.jsx'
 import Alerts from './Alerts.jsx'
 import ApplicationDetail from './ApplicationDetail.jsx'
@@ -80,8 +80,8 @@ function Home() {
   }, [])
   return (
     <main>
-      <h1>Welcome, {user.name}</h1>
-      <p>API health: {health}</p>
+      <PageHeader title={`Welcome, ${user.name}`} description="Your assigned candidates are under My applications." />
+      <p className="muted">API health: {health}</p>
     </main>
   )
 }

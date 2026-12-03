@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from './api.js'
+import { PageHeader } from './components.jsx'
 import { dateUTC, label } from './format.js'
 
 const shortDate = (yyyyMmDd) =>
@@ -22,8 +23,8 @@ export default function Dashboard() {
       .catch((e) => setError(e.message))
   }, [])
 
-  if (error) return <main><p role="alert" className="error">{error}</p></main>
-  if (!data || !alerts) return <main><p>Loading...</p></main>
+  if (error) return <main><p role="alert" className="banner error">{error}</p></main>
+  if (!data || !alerts) return <main><p className="loading">Loading...</p></main>
 
   const { kpis, by_opening, by_stage, weekly_applications, period } = data
   const cards = [
@@ -36,7 +37,7 @@ export default function Dashboard() {
 
   return (
     <main>
-      <h1>Dashboard</h1>
+      <PageHeader title="Dashboard" description="Where the pipeline stands right now." />
 
       <section className="kpis" aria-label="Key numbers">
         {cards.map(([name, value]) => (
@@ -46,7 +47,7 @@ export default function Dashboard() {
           </div>
         ))}
       </section>
-      <p>
+      <p className="hint">
         <small>
           Week: Monday {dateUTC(period.week_start)} to Sunday {dateUTC(new Date(new Date(period.week_end).getTime() - 1))}, month starting {dateUTC(period.month_start)}. Weeks and months are counted in UTC; other times on this site are shown in your local time.
           Active = not rejected and the opening is not archived. Hires = moved to Hired this month and still hired.
@@ -55,13 +56,14 @@ export default function Dashboard() {
 
       <h2>Stalled applications</h2>
       {alerts.count === 0 ? (
-        <p>Nothing is stalled.</p>
+        <p className="empty">Nothing is stalled.</p>
       ) : (
         <>
-          <ul>
+          <ul className="card stalled-list">
             {alerts.alerts.map((a) => (
               <li key={a.application_id}>
-                <Link to={`/applications/${a.application_id}`}>{a.candidate_name}</Link> · {a.opening_title} · {label(a.stage)} · {a.days_stalled} days
+                <span><Link to={`/applications/${a.application_id}`}>{a.candidate_name}</Link> · {a.opening_title} · {label(a.stage)}</span>
+                <span className={a.days_stalled > 14 ? 'pill days critical' : 'pill days'}>{a.days_stalled} days</span>
               </li>
             ))}
           </ul>
@@ -86,17 +88,17 @@ export default function Dashboard() {
       <div className="two-col">
         <section>
           <h2>Active applications by stage</h2>
-          <table>
+          <div className="table-wrap"><table>
             <thead><tr><th>Stage</th><th>Applications</th></tr></thead>
             <tbody>
               {by_stage.map((s) => <tr key={s.stage}><td>{label(s.stage)}</td><td>{s.count}</td></tr>)}
             </tbody>
-          </table>
+          </table></div>
         </section>
         <section>
           <h2>By job opening</h2>
-          {by_opening.length === 0 ? <p>No open job openings.</p> : (
-            <table>
+          {by_opening.length === 0 ? <p className="empty">No open job openings.</p> : (
+            <div className="table-wrap"><table>
               <thead><tr><th>Opening</th><th>Active</th><th>Rejected</th></tr></thead>
               <tbody>
                 {by_opening.map((o) => (
@@ -107,7 +109,7 @@ export default function Dashboard() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
       </div>

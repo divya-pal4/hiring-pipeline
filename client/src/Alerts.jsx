@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from './api.js'
 import { useAlerts } from './AlertsContext.jsx'
+import { PageHeader } from './components.jsx'
 import { date, label } from './format.js'
 
 // Applications that have been in the same stage for more than 10 days, longest first.
@@ -42,12 +43,14 @@ export default function Alerts() {
 
   return (
     <main>
-      <h1>Stalled applications{data ? ` (${data.count})` : ''}</h1>
-      <p><small>Not rejected, opening not archived, not yet Hired, and in the same stage for more than 10 days.</small></p>
-      {message && <p role="status" className="success">{message}</p>}
-      {error && <p role="alert" className="error">{error}</p>}
-      {!data && !error && <p>Loading...</p>}
-      {data && data.count === 0 && <p>No stalled applications. Nothing needs attention.</p>}
+      <PageHeader
+        title={`Stalled applications${data ? ` (${data.count})` : ''}`}
+        description="Not rejected, opening not archived, not yet Hired, and in the same stage for more than 10 days."
+      />
+      {message && <p role="status" className="banner success">{message}</p>}
+      {error && <p role="alert" className="banner error">{error}</p>}
+      {!data && !error && <p className="loading">Loading...</p>}
+      {data && data.count === 0 && <p className="empty">All clear. No stalled applications, nothing needs attention.</p>}
       {data && data.count > 0 && (
         <div className="table-wrap">
           <table>
@@ -61,8 +64,8 @@ export default function Alerts() {
                   <td>{a.opening_title}</td>
                   <td>{label(a.stage)}</td>
                   <td>{date(a.stage_entered_at)}</td>
-                  <td>{a.days_stalled}</td>
-                  <td><button disabled={busyId === a.application_id} onClick={() => dismiss(a)}>Dismiss</button></td>
+                  <td><span className={a.days_stalled > 14 ? 'pill days critical' : 'pill days'}>{a.days_stalled} days</span></td>
+                  <td><button className="small" disabled={busyId === a.application_id} onClick={() => dismiss(a)}>Dismiss</button></td>
                 </tr>
               ))}
             </tbody>

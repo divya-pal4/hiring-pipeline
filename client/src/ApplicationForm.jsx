@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from './api.js'
+import { PageHeader } from './components.jsx'
 
 const SOURCES = ['LinkedIn', 'Referral', 'Job board', 'Careers site', 'Agency', 'Other']
 
@@ -48,11 +49,11 @@ export default function ApplicationForm() {
     }
   }
 
-  if (loading) return <main><p>Loading...</p></main>
+  if (loading) return <main><p className="loading">Loading...</p></main>
   return (
     <main>
-      <h1>{editing ? 'Edit application' : 'New application'}</h1>
-      <form onSubmit={submit} className="stack">
+      <PageHeader title={editing ? 'Edit application' : 'New application'} />
+      <form onSubmit={submit} className="stack card form-card">
         {!editing && (
           <label>
             Job opening
@@ -70,10 +71,10 @@ export default function ApplicationForm() {
           <datalist id="sources">{SOURCES.map((s) => <option key={s} value={s} />)}</datalist>
         </label>
         <label>Notes <textarea {...set('notes')} rows={4} maxLength={5000} /></label>
-        {error && <p role="alert" className="error">{error}</p>}
-        <div>
-          <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>{' '}
-          <Link to={editing ? `/applications/${id}` : '/applications'}>Cancel</Link>
+        {error && <p role="alert" className="banner error">{error}</p>}
+        <div className="form-actions">
+          <button type="submit" className="primary" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>{' '}
+          <Link className="btn" to={editing ? `/applications/${id}` : '/applications'}>Cancel</Link>
         </div>
       </form>
     </main>
