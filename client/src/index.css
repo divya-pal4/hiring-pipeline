@@ -230,3 +230,14 @@ main > table { background: var(--surface); border: 1px solid var(--border); bord
   .content > main { padding: var(--sp-4); }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+
+/* ==========================================================================
+   Login
+   ========================================================================== */
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--sp-4);
+  background: linear-gradient(160deg, var(--brand-tint), var(--bg) 60%); }
+.login-card { width: 100%; max-width: 24rem; padding: var(--sp-8); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.login-card .stack { max-width: none; }
+.login-brand { margin-bottom: var(--sp-6); }
+.login-help { margin: var(--sp-1) 0 var(--sp-6); color: var(--text-muted); }
+button.block { width: 100%; min-height: 40px; }

@@ -25,20 +25,24 @@ export default function Login() {
   }
 
   return (
-    <main>
-      <h1>Sign in</h1>
-      <form onSubmit={submit} className="stack">
-        <label>
-          Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
-        </label>
-        <label>
-          Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
-        </label>
-        {error && <p role="alert" className="error">{error}</p>}
-        <button type="submit" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
-      </form>
+    <main className="login-page">
+      <div className="login-card">
+        <span className="brand login-brand"><span className="brand-mark" aria-hidden="true" />Hiring Pipeline</span>
+        <h1>Sign in</h1>
+        <p className="login-help">Use the email and password your recruiting team gave you.</p>
+        <form onSubmit={submit} className="stack">
+          <label>
+            Email
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+          </label>
+          <label>
+            Password
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </label>
+          {error && <p role="alert" className="banner error">{error}</p>}
+          <button type="submit" className="primary block" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
+        </form>
+      </div>
     </main>
   )
 }
