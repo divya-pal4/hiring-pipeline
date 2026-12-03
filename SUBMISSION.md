@@ -23,8 +23,8 @@ The demo password is **not in the repository**: it is the `SEED_PASSWORD` enviro
 
 | Role | Email | Password |
 |------|-------|----------|
-| Recruiter | `recruiter1@demo.test` | `[YOUR INPUT: @123#Seedddd]` |
-| Interviewer | `interviewer1@demo.test` | `[YOUR INPUT: @123#Seedddd]` |
+| Recruiter | `recruiter1@demo.test` | `[@123#Seedddd]` |
+| Interviewer | `interviewer1@demo.test` | `[@123#Seedddd]` |
 
 Three more accounts exist with the same password: `recruiter2@demo.test`, `interviewer2@demo.test`, `interviewer3@demo.test`.
 (For a local run the development password is public and documented in the README; it is refused in production.)
