@@ -58,7 +58,7 @@ export default function ApplicationDetail() {
 
   return (
     <main>
-      <p><Link to="/applications">← {isRecruiter ? 'Applications' : 'My applications'}</Link></p>
+      <Link className="back-link" to="/applications">← {isRecruiter ? 'Applications' : 'My applications'}</Link>
       <h1>{a.candidate_name}{a.is_rejected && <span className="error"> (Rejected)</span>}</h1>
       <p>{a.candidate_email} · {a.source} · applied {date(a.created_at)}</p>
       <p>Opening: <Link to={isRecruiter ? `/openings/${a.job_opening_id}` : '#'}>{a.opening_title}</Link>{frozen && ' (archived)'}</p>

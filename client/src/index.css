@@ -269,3 +269,11 @@ button.block { width: 100%; min-height: 40px; }
   table.cards td[data-label] { grid-column: 1 / -1; }
   table.cards:not(:has(.cell-select)) td.cell-person { grid-column: 1 / -1; }
 }
+
+/* ==========================================================================
+   Openings
+   ========================================================================== */
+.form-card { margin-bottom: var(--sp-6); }
+.form-card h2 { margin: 0; }
+.card.description { white-space: pre-wrap; margin-bottom: var(--sp-2); }
+.back-link { display: inline-block; margin-bottom: var(--sp-3); color: var(--text-muted); font-weight: 500; }

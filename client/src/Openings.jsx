@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from './api.js'
+import { PageHeader } from './components.jsx'
 
 const EMPTY_FORM = { title: '', department: '', description: '', status: 'open' }
 
@@ -84,19 +85,20 @@ export default function Openings() {
 
   return (
     <main>
-      <h1>Job openings</h1>
+      <PageHeader title="Job openings" description="Open, edit and archive the roles you are hiring for.">
+        {view === 'active' && editing === null && <button className="primary" onClick={startNew}>New opening</button>}
+      </PageHeader>
 
       <div className="tabs">
         <button aria-pressed={view === 'active'} onClick={() => switchView('active')}>Active</button>
         <button aria-pressed={view === 'archived'} onClick={() => switchView('archived')}>Archived</button>
-        {view === 'active' && editing === null && <button onClick={startNew}>New opening</button>}
       </div>
 
-      {success && <p role="status" className="success">{success}</p>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {success && <p role="status" className="banner success">{success}</p>}
+      {error && <p role="alert" className="banner error">{error}</p>}
 
       {editing !== null && (
-        <form onSubmit={save} className="stack">
+        <form onSubmit={save} className="stack card form-card">
           <h2>{editing === 'new' ? 'New opening' : 'Edit opening'}</h2>
           <label>Title <input {...field('title')} required maxLength={200} /></label>
           <label>Department <input {...field('department')} required maxLength={100} /></label>
@@ -109,18 +111,18 @@ export default function Openings() {
             </select>
           </label>
           <div>
-            <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>{' '}
+            <button type="submit" className="primary" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>{' '}
             <button type="button" onClick={() => setEditing(null)}>Cancel</button>
           </div>
         </form>
       )}
 
       {loading ? (
-        <p>Loading...</p>
+        <p className="loading">Loading...</p>
       ) : openings.length === 0 ? (
-        <p>{view === 'active' ? 'No active openings yet. Create the first one.' : 'No archived openings.'}</p>
+        <p className="empty">{view === 'active' ? 'No active openings yet. Create the first one.' : 'No archived openings.'}</p>
       ) : (
-        <table>
+        <div className="table-wrap"><table>
           <thead>
             <tr><th>Title</th><th>Department</th><th>Status</th><th>Applications</th><th>Actions</th></tr>
           </thead>
@@ -129,28 +131,28 @@ export default function Openings() {
               <tr key={o.id}>
                 <td><Link to={`/openings/${o.id}`}>{o.title}</Link></td>
                 <td>{o.department}</td>
-                <td>{o.status}</td>
+                <td>{o.archived_at ? <span className="pill archived">Archived</span> : <span className={`pill ${o.status}`}>{o.status === 'open' ? 'Open' : 'Closed'}</span>}</td>
                 <td>{o.application_count}</td>
                 <td>
                   {view === 'archived' ? (
-                    <button onClick={() => restore(o)} disabled={saving}>Restore</button>
+                    <button className="small" onClick={() => restore(o)} disabled={saving}>Restore</button>
                   ) : confirmingId === o.id ? (
                     <>
                       Archive "{o.title}"?{' '}
-                      <button onClick={() => archive(o)} disabled={saving}>Yes, archive</button>{' '}
-                      <button onClick={() => setConfirmingId(null)}>Cancel</button>
+                      <button className="small danger" onClick={() => archive(o)} disabled={saving}>Yes, archive</button>{' '}
+                      <button className="small" onClick={() => setConfirmingId(null)}>Cancel</button>
                     </>
                   ) : (
                     <>
-                      <button onClick={() => startEdit(o)}>Edit</button>{' '}
-                      <button onClick={() => setConfirmingId(o.id)}>Archive</button>
+                      <button className="small" onClick={() => startEdit(o)}>Edit</button>{' '}
+                      <button className="small" onClick={() => setConfirmingId(o.id)}>Archive</button>
                     </>
                   )}
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </main>
   )
