@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { api } from './api.js'
 import { AlertsProvider, useAlerts } from './AlertsContext.jsx'
 import { useAuth } from './AuthContext.jsx'
+import { Avatar, Icon } from './components.jsx'
 import Login from './Login.jsx'
 import Alerts from './Alerts.jsx'
 import ApplicationDetail from './ApplicationDetail.jsx'
@@ -13,39 +14,54 @@ import OpeningDetail from './OpeningDetail.jsx'
 import Openings from './Openings.jsx'
 
 // Everything except /login requires a signed-in user.
+// Layout: a sidebar on wide screens; on narrow screens a top bar whose menu button opens the sidebar.
 function ProtectedLayout() {
   const { user, loading, logout } = useAuth()
-  if (loading) return <p>Loading...</p>
+  const [menuOpen, setMenuOpen] = useState(false)
+  if (loading) return <p className="loading">Loading...</p>
   if (!user) return <Navigate to="/login" replace />
+  const isRecruiter = user.role === 'recruiter'
+  const closeMenu = () => setMenuOpen(false)
   const layout = (
-    <>
+    <div className="app-shell">
       <header className="topbar">
-        <span>
-          <strong>Hiring Pipeline</strong>{' '}
-          <Link to="/">{user.role === 'recruiter' ? 'Dashboard' : 'Home'}</Link>
-          {user.role === 'recruiter' && <>{' '}<Link to="/openings">Openings</Link></>}
-          {' '}<Link to="/applications">{user.role === 'recruiter' ? 'Applications' : 'My applications'}</Link>
-          {user.role === 'recruiter' && <>{' '}<AlertsLink /></>}
-        </span>
-        <span>
-          {user.name} ({user.role}){' '}
-          <button onClick={logout}>Sign out</button>
-        </span>
+        <span className="brand"><span className="brand-mark" aria-hidden="true" />Hiring Pipeline</span>
+        <button className="ghost" aria-expanded={menuOpen} aria-controls="sidebar" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>
+          <Icon name={menuOpen ? 'close' : 'menu'} />
+        </button>
       </header>
-      <Outlet />
-    </>
+      <aside id="sidebar" className={menuOpen ? 'sidebar open' : 'sidebar'}>
+        <span className="brand"><span className="brand-mark" aria-hidden="true" />Hiring Pipeline</span>
+        <nav aria-label="Main" onClick={closeMenu}>
+          <NavLink to="/" end><Icon name="dashboard" />{isRecruiter ? 'Dashboard' : 'Home'}</NavLink>
+          {isRecruiter && <NavLink to="/openings"><Icon name="openings" />Openings</NavLink>}
+          <NavLink to="/applications"><Icon name="applications" />{isRecruiter ? 'Applications' : 'My applications'}</NavLink>
+          {isRecruiter && <AlertsLink />}
+        </nav>
+        <div className="user-block">
+          <Avatar name={user.name} />
+          <div className="user-info">
+            <span className="user-name">{user.name}</span>
+            <span className="pill role">{user.role}</span>
+          </div>
+          <button className="ghost" onClick={logout} aria-label="Sign out" title="Sign out"><Icon name="logout" /></button>
+        </div>
+      </aside>
+      {menuOpen && <div className="scrim" onClick={closeMenu} aria-hidden="true" />}
+      <div className="content"><Outlet /></div>
+    </div>
   )
   // the alert count (badge) is only fetched for recruiters: the endpoint refuses everyone else
-  return user.role === 'recruiter' ? <AlertsProvider>{layout}</AlertsProvider> : layout
+  return isRecruiter ? <AlertsProvider>{layout}</AlertsProvider> : layout
 }
 
 // Navigation link with the number of stalled alerts.
 function AlertsLink() {
   const { count } = useAlerts()
   return (
-    <Link to="/alerts">
-      Alerts{count > 0 && <span className="badge" aria-label={`${count} stalled alerts`}>{count}</span>}
-    </Link>
+    <NavLink to="/alerts">
+      <Icon name="alerts" />Alerts{count > 0 && <span className="badge" aria-label={`${count} stalled alerts`}>{count}</span>}
+    </NavLink>
   )
 }
 
