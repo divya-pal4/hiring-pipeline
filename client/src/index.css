@@ -171,9 +171,6 @@ main > table { background: var(--surface); border: 1px solid var(--border); bord
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-3) 0 var(--sp-4); }
 
-.stage { display: inline-block; padding: var(--sp-1) var(--sp-3); margin-right: var(--sp-1); border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-muted); background: var(--surface); font-size: var(--fs-sm); }
-.stage.current { background: var(--brand-tint); border-color: var(--brand); color: var(--brand-hover); font-weight: 600; }
-
 .timeline { padding-left: 0; list-style: none; }
 .timeline li { margin-bottom: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 
@@ -277,3 +274,40 @@ button.block { width: 100%; min-height: 40px; }
 .form-card h2 { margin: 0; }
 .card.description { white-space: pre-wrap; margin-bottom: var(--sp-2); }
 .back-link { display: inline-block; margin-bottom: var(--sp-3); color: var(--text-muted); font-weight: 500; }
+
+/* ==========================================================================
+   Candidate page
+   ========================================================================== */
+.candidate-card { display: flex; align-items: flex-start; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.candidate-card .avatar { width: 48px; height: 48px; font-size: var(--fs-md); }
+.candidate-main { flex: 1; min-width: 0; }
+.candidate-meta { margin: var(--sp-1) 0 0; color: var(--text-muted); }
+.candidate-notes { margin: var(--sp-3) 0 0; white-space: pre-wrap; }
+.candidate-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2); }
+
+/* Stage stepper: dots joined by a line; completed steps are filled. */
+.stepper { display: flex; list-style: none; margin: 0 0 var(--sp-4); padding: 0; }
+.stepper .stage { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  padding-top: 0; color: var(--text-muted); font-size: var(--fs-sm); text-align: center; }
+.stepper .stage::before { content: ''; position: absolute; top: 9px; right: 50%; width: 100%; height: 2px; background: var(--border-strong); z-index: 0; }
+.stepper .stage:first-child::before { content: none; }
+.stage-dot { position: relative; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border-strong); }
+.stepper .stage.done { color: var(--text); }
+.stepper .stage.done .stage-dot, .stepper .stage.current .stage-dot { background: var(--brand); border-color: var(--brand); }
+.stepper .stage.done::before, .stepper .stage.current::before { background: var(--brand); }
+.stepper .stage.current { color: var(--brand-hover); font-weight: 600; }
+.stepper .stage.current .stage-dot { box-shadow: 0 0 0 4px var(--brand-tint); }
+
+.panel-list, .interview-list { list-style: none; padding: 0; margin: 0 0 var(--sp-3); }
+.panel-list li, .interview-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-1); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.pill.interview-upcoming { background: var(--info-bg); color: var(--info-text); }
+.pill.interview-past { background: var(--stage-applied-bg); color: var(--stage-applied-text); }
+.pill.interview-cancelled { background: var(--stage-rejected-bg); color: var(--stage-rejected-text); }
+.timeline .event-feedback { background: var(--brand-tint); border-color: var(--brand); }
+.timeline .event-rejected { border-left: 3px solid var(--danger-text); }
+
+@media (max-width: 767px) {
+  .candidate-card { flex-wrap: wrap; }
+  .candidate-side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+  .stepper .stage { font-size: var(--fs-xs); }
+}

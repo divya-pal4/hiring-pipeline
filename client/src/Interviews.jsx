@@ -27,7 +27,7 @@ export default function Interviews({ applicationId, interviews, panel, isRecruit
       await api(base, { method: 'POST', body: { scheduled_at: new Date(when).toISOString(), interviewer_id: Number(who) } })
       setWhen('')
       setWho('')
-    })
+    }, 'Interview scheduled.')
   }
 
   const submitReschedule = (e, i) => {
@@ -35,29 +35,29 @@ export default function Interviews({ applicationId, interviews, panel, isRecruit
     act(async () => {
       await api(`${base}/${i.id}`, { method: 'PATCH', body: { scheduled_at: new Date(newWhen).toISOString() } })
       setEditingId(null)
-    })
+    }, 'Interview rescheduled.')
   }
 
   const row = (i, canChange) => (
     <li key={i.id}>
-      <strong>{dateTime(i.scheduled_at)}</strong> with {i.interviewer_name} — {i.status}
+      <strong>{dateTime(i.scheduled_at)}</strong> with {i.interviewer_name} <span className={`pill interview-${i.status}`}>{i.status[0].toUpperCase() + i.status.slice(1)}</span>
       {isRecruiter && canChange && editingId !== i.id && cancelingId !== i.id && (
         <>
           {' '}
-          <button disabled={busy} onClick={() => { setEditingId(i.id); setNewWhen(localInput(new Date(i.scheduled_at))); setCancelingId(null) }}>Reschedule</button>{' '}
-          <button disabled={busy} onClick={() => { setCancelingId(i.id); setEditingId(null) }}>Cancel</button>
+          <button className="small" disabled={busy} onClick={() => { setEditingId(i.id); setNewWhen(localInput(new Date(i.scheduled_at))); setCancelingId(null) }}>Reschedule</button>{' '}
+          <button className="small" disabled={busy} onClick={() => { setCancelingId(i.id); setEditingId(null) }}>Cancel</button>
         </>
       )}
       {editingId === i.id && (
         <form onSubmit={(e) => submitReschedule(e, i)} className="inline">
           <input type="datetime-local" value={newWhen} min={now} onChange={(e) => setNewWhen(e.target.value)} required aria-label="New date and time" />{' '}
-          <button type="submit" disabled={busy}>Save</button>{' '}
-          <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+          <button type="submit" className="small primary" disabled={busy}>Save</button>{' '}
+          <button type="button" className="small" onClick={() => setEditingId(null)}>Cancel</button>
         </form>
       )}
       {cancelingId === i.id && (
-        <> Cancel this interview? <button disabled={busy} onClick={() => act(async () => { await api(`${base}/${i.id}/cancel`, { method: 'POST' }); setCancelingId(null) })}>Yes, cancel it</button>{' '}
-        <button onClick={() => setCancelingId(null)}>Keep</button></>
+        <> Cancel this interview? <button className="small danger" disabled={busy} onClick={() => act(async () => { await api(`${base}/${i.id}/cancel`, { method: 'POST' }); setCancelingId(null) }, 'Interview cancelled.')}>Yes, cancel it</button>{' '}
+        <button className="small" onClick={() => setCancelingId(null)}>Keep</button></>
       )}
     </li>
   )
@@ -65,14 +65,14 @@ export default function Interviews({ applicationId, interviews, panel, isRecruit
   return (
     <section>
       <h2>Interviews</h2>
-      {interviews.length === 0 && <p>No interviews scheduled.</p>}
-      {upcoming.length > 0 && <><h3>Upcoming</h3><ul>{upcoming.map((i) => row(i, true))}</ul></>}
-      {past.length > 0 && <><h3>Past</h3><ul>{past.map((i) => row(i, false))}</ul></>}
-      {cancelled.length > 0 && <><h3>Cancelled</h3><ul>{cancelled.map((i) => row(i, false))}</ul></>}
+      {interviews.length === 0 && <p className="muted">No interviews scheduled.</p>}
+      {upcoming.length > 0 && <><h3>Upcoming</h3><ul className="interview-list">{upcoming.map((i) => row(i, true))}</ul></>}
+      {past.length > 0 && <><h3>Past</h3><ul className="interview-list">{past.map((i) => row(i, false))}</ul></>}
+      {cancelled.length > 0 && <><h3>Cancelled</h3><ul className="interview-list">{cancelled.map((i) => row(i, false))}</ul></>}
 
       {isRecruiter && (
-        blockedReason ? <p>{blockedReason}</p> : panel.length === 0 ? (
-          <p>Assign an interviewer to the panel before scheduling an interview.</p>
+        blockedReason ? <p className="banner info">{blockedReason}</p> : panel.length === 0 ? (
+          <p className="muted">Assign an interviewer to the panel before scheduling an interview.</p>
         ) : (
           <form onSubmit={submitSchedule} className="stack">
             <h3>Schedule an interview</h3>
@@ -87,7 +87,7 @@ export default function Interviews({ applicationId, interviews, panel, isRecruit
                 {panel.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </label>
-            <div><button type="submit" disabled={busy}>Schedule</button></div>
+            <div><button type="submit" className="primary" disabled={busy}>Schedule</button></div>
           </form>
         )
       )}

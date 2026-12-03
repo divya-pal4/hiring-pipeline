@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from './api.js'
 import { useAuth } from './AuthContext.jsx'
+import { Avatar, RejectedBadge, StageBadge } from './components.jsx'
 import Interviews from './Interviews.jsx'
 import { dateTime, date, describeEvent, label, STAGES } from './format.js'
 
@@ -15,6 +16,7 @@ export default function ApplicationDetail() {
   const [available, setAvailable] = useState([])
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [confirmReject, setConfirmReject] = useState(false)
   const [pickedInterviewer, setPickedInterviewer] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -34,13 +36,15 @@ export default function ApplicationDetail() {
     load()
   }, [load])
 
-  // Runs one action, shows the server's message if it refuses, then reloads everything.
-  const act = async (fn) => {
+  // Runs one action, then confirms it (or shows the server's refusal) and reloads everything.
+  const act = async (fn, message) => {
     setBusy(true)
     setError('')
+    setNotice('')
     try {
       await fn()
       setConfirmReject(false)
+      if (message) setNotice(message)
       await load()
     } catch (e) {
       setError(e.message)
@@ -50,8 +54,8 @@ export default function ApplicationDetail() {
   }
   const post = (path, body) => api(`/applications/${id}${path}`, { method: 'POST', body })
 
-  if (loadError) return <main><p role="alert" className="error">{loadError}</p><Link to="/applications">Back</Link></main>
-  if (!data) return <main><p>Loading...</p></main>
+  if (loadError) return <main><p role="alert" className="banner error">{loadError}</p><Link to="/applications">Back</Link></main>
+  if (!data) return <main><p className="loading">Loading...</p></main>
 
   const { application: a, panel, events } = data
   const frozen = a.opening_archived
@@ -59,41 +63,55 @@ export default function ApplicationDetail() {
   return (
     <main>
       <Link className="back-link" to="/applications">← {isRecruiter ? 'Applications' : 'My applications'}</Link>
-      <h1>{a.candidate_name}{a.is_rejected && <span className="error"> (Rejected)</span>}</h1>
-      <p>{a.candidate_email} · {a.source} · applied {date(a.created_at)}</p>
-      <p>Opening: <Link to={isRecruiter ? `/openings/${a.job_opening_id}` : '#'}>{a.opening_title}</Link>{frozen && ' (archived)'}</p>
-      {a.notes && <p>Notes: {a.notes}</p>}
-      {isRecruiter && <p><Link to={`/applications/${a.id}/edit`}>Edit details</Link></p>}
+      <div className="card candidate-card">
+        <Avatar name={a.candidate_name} />
+        <div className="candidate-main">
+          <h1>{a.candidate_name}</h1>
+          <p className="candidate-meta">{a.candidate_email} · {a.source} · applied {date(a.created_at)}</p>
+          <p className="candidate-meta">
+            Opening: {isRecruiter ? <Link to={`/openings/${a.job_opening_id}`}>{a.opening_title}</Link> : a.opening_title}
+            {frozen && ' (archived)'}
+          </p>
+          {a.notes && <p className="candidate-notes">Notes: {a.notes}</p>}
+        </div>
+        <div className="candidate-side">
+          <span className="badges"><StageBadge stage={a.stage} />{a.is_rejected && <RejectedBadge />}</span>
+          {isRecruiter && <Link className="btn small" to={`/applications/${a.id}/edit`}>Edit details</Link>}
+        </div>
+      </div>
 
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && <p role="alert" className="banner error">{error}</p>}
+      {notice && <p role="status" className="banner success">{notice}</p>}
 
       <h2>Stage</h2>
-      <p aria-label="pipeline">
-        {STAGES.map((s) => (
-          <span key={s} className={s === a.stage ? 'stage current' : 'stage'}>{label(s)}</span>
+      <ol className="stepper" aria-label="pipeline">
+        {STAGES.map((s, i) => (
+          <li key={s} className={['stage', s === a.stage ? 'current' : '', i < STAGES.indexOf(a.stage) ? 'done' : ''].filter(Boolean).join(' ')}>
+            <span className="stage-dot" aria-hidden="true" />{label(s)}
+          </li>
         ))}
-      </p>
+      </ol>
       <p>Current stage: <strong>{label(a.stage)}</strong>{a.is_rejected ? ' — rejected, not progressing' : ''} (since {dateTime(a.stage_entered_at)})</p>
 
       {isRecruiter && (
         <div className="actions">
-          {frozen && <p>The opening is archived, so this application is read-only. Restore the opening to change it.</p>}
+          {frozen && <p className="banner info">The opening is archived, so this application is read-only. Restore the opening to change it.</p>}
           {!a.is_rejected && a.next_stage && (
-            <button disabled={busy || frozen} onClick={() => act(() => post('/stage', { stage: a.next_stage }))}>
+            <button className="primary" disabled={busy || frozen} onClick={() => act(() => post('/stage', { stage: a.next_stage }), `Moved ${a.candidate_name} to ${label(a.next_stage)}.`)}>
               Move to {label(a.next_stage)}
             </button>
           )}
           {!a.is_rejected && !a.next_stage && <span>Final stage reached.</span>}{' '}
           {a.is_rejected ? (
-            <button disabled={busy || frozen} onClick={() => act(() => post('/reinstate'))}>Reinstate to {label(a.stage)}</button>
+            <button className="primary" disabled={busy || frozen} onClick={() => act(() => post('/reinstate'), `Reinstated ${a.candidate_name} to ${label(a.stage)}.`)}>Reinstate to {label(a.stage)}</button>
           ) : confirmReject ? (
             <>
               Reject {a.candidate_name}?{' '}
-              <button disabled={busy} onClick={() => act(() => post('/reject'))}>Yes, reject</button>{' '}
+              <button className="danger" disabled={busy} onClick={() => act(() => post('/reject'), `Rejected ${a.candidate_name}. They can be reinstated to ${label(a.stage)}.`)}>Yes, reject</button>{' '}
               <button onClick={() => setConfirmReject(false)}>Cancel</button>
             </>
           ) : (
-            <button disabled={busy || frozen} onClick={() => setConfirmReject(true)}>Reject</button>
+            <button className="danger" disabled={busy || frozen} onClick={() => setConfirmReject(true)}>Reject</button>
           )}
         </div>
       )}
@@ -112,13 +130,13 @@ export default function ApplicationDetail() {
       />
 
       <h2>Interview panel</h2>
-      {panel.length === 0 ? <p>No interviewers assigned.</p> : (
-        <ul>
+      {panel.length === 0 ? <p className="muted">No interviewers assigned.</p> : (
+        <ul className="panel-list">
           {panel.map((p) => (
             <li key={p.id}>
               {p.name}{' '}
               {isRecruiter && (
-                <button disabled={busy} onClick={() => act(() => api(`/applications/${id}/panel/${p.id}`, { method: 'DELETE' }))}>Remove</button>
+                <button className="small" disabled={busy} onClick={() => act(() => api(`/applications/${id}/panel/${p.id}`, { method: 'DELETE' }), `Removed ${p.name} from the panel.`)}>Remove</button>
               )}
             </li>
           ))}
@@ -128,17 +146,18 @@ export default function ApplicationDetail() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
+            const picked = available.find((u) => String(u.id) === pickedInterviewer)
             act(async () => {
               await post('/panel', { interviewer_id: Number(pickedInterviewer) })
               setPickedInterviewer('')
-            })
+            }, `Added ${picked ? picked.name : 'the interviewer'} to the panel.`)
           }}
         >
           <select value={pickedInterviewer} onChange={(e) => setPickedInterviewer(e.target.value)} aria-label="Interviewer to add" required>
             <option value="">Add an interviewer...</option>
             {available.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>{' '}
-          <button type="submit" disabled={busy || !pickedInterviewer}>Assign</button>
+          <button type="submit" className="primary" disabled={busy || !pickedInterviewer}>Assign</button>
         </form>
       )}
 
@@ -152,11 +171,11 @@ export default function ApplicationDetail() {
               act(async () => {
                 await post('/feedback', { body: feedback })
                 setFeedback('')
-              })
+              }, 'Feedback submitted. It is now part of the timeline and cannot be changed.')
             }}
           >
             <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} rows={3} maxLength={5000} required aria-label="Feedback" />
-            <div><button type="submit" disabled={busy}>Submit feedback</button> <small>Feedback cannot be edited or deleted afterwards.</small></div>
+            <div><button type="submit" className="primary" disabled={busy}>Submit feedback</button> <small>Feedback cannot be edited or deleted afterwards.</small></div>
           </form>
         </>
       )}
@@ -164,7 +183,7 @@ export default function ApplicationDetail() {
       <h2>Timeline</h2>
       <ol className="timeline">
         {events.map((e) => (
-          <li key={e.id}>
+          <li key={e.id} className={`event event-${e.event_type}`}>
             <small>{dateTime(e.created_at)}</small> — <strong>{e.actor_name}</strong> ({e.actor_role}): {describeEvent(e)}
           </li>
         ))}
