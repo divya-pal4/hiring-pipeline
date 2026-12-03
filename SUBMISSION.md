@@ -1,6 +1,6 @@
 # Submission
 
-> **Status:** all 10 required goals are implemented and tested (**320 automated tests pass, the production build succeeds**) and the application is **deployed** on Render (web service) with Neon (PostgreSQL), both on free tiers. Places that only I can fill in are marked `[YOUR INPUT: ...]`.
+> **Status:** all 10 required goals are implemented and tested (**320 automated tests pass, the production build succeeds**) and the application is **deployed** on Render (web service) with Neon (PostgreSQL), both on free tiers.
 
 ## Links
 
@@ -14,7 +14,7 @@
 - **Where the brief was open to interpretation** I chose and wrote it down ([docs/decisions.md](docs/decisions.md)). The ones a reviewer is most likely to wonder about: *active applications* = not rejected and the opening is not archived (Hired counts); *open positions* = openings that are not archived; *interviews this week* = real, non-cancelled interviews scheduled in the Monday-to-Sunday week (UTC), including earlier days of that week; *a hire this month* = moved to Hired this month and still hired and not rejected; the *CSV export* contains open applications only (not rejected, opening not archived); **Hired candidates never raise a stalled alert** (a deliberate departure from the literal "any application", D54); all dates and weeks are UTC.
 - **Login rate limit:** 10 failed attempts per 15 minutes per IP address, kept in memory (a restart resets it).
 - **No signup or password reset:** the five accounts below are created by a seed command at startup from environment variables; the brief does not ask for account management.
-- **How AI was used:** most of the code, tests and documentation was written by an AI assistant (Claude Code) step by step under my direction, with my approval before each step. The prompts, what went wrong and what was corrected are in [docs/ai-prompts.md](docs/ai-prompts.md). `[YOUR INPUT: optional, in your own words: what you personally reviewed, ran, changed or can explain.]`
+- **How AI was used:** most of the code, tests and documentation was written by an AI assistant (Claude Code) step by step under my direction, with my approval before each step. The prompts, what went wrong and what was corrected are in [docs/ai-prompts.md](docs/ai-prompts.md). What I did myself: I read the problem statement and chose the tech stack and structure. I ran the app locally and reviewed the interface, then asked for the restyle and the dark green theme. I set up and managed the deployment on Render and Neon: the environment variables and seed settings, and moving the database to the same region as the server after I found the API was slow. I merged and pushed the changes, and set up signed commits on GitHub. I can explain the stage rules, the login and session handling, the database constraints, and why the live app was slow and how I fixed it.
 - **To run it yourself:** see [README.md](README.md) (a handful of commands). Deployment steps: [docs/deployment.md](docs/deployment.md).
 
 ## Demo credentials
@@ -85,9 +85,7 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/schema.md](docs/sch
 
 ## How much time did you actually spend?
 
-`[YOUR INPUT: your honest total, and how it was spread (days or sittings). Not filled in on purpose: only you know it.]`
-
-For reference only, and not a substitute: the feature commits (from the first scaffold to the demo-data seed) run from 08:25 to 10:34 on 2026-12-03 on the build session's clock, with the commit-by-commit timeline in [docs/plan.md](docs/plan.md). That is when commits were made, not hours worked, and it does not include your own time before, between or after.
+I started on 29 November by reading the problem statement and working out what the 10 goals required. Over the next days I chose the tech stack, the structure and the layout (planning, no code yet). I started writing the code on 3 December, working with Claude as an assistant. Some steps were completed earlier on my machine and were only committed later, which is why the commit history starts and ends on 3 December and does not show my earlier days. After the first version, I spent the evening of 3 December on the live deployment, fixing the slow API (the database was in a different region from the server), restyling the interface and finishing these documents. In total I spent about 12-13 hours: roughly 2-3 hours planning from 29 November, 4-5 hours building and testing, and 2-3 hours on deployment, fixes and documentation.
 
 ## What would you do next, with another 12 hours?
 
