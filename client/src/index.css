@@ -241,3 +241,31 @@ main > table { background: var(--surface); border: 1px solid var(--border); bord
 .login-brand { margin-bottom: var(--sp-6); }
 .login-help { margin: var(--sp-1) 0 var(--sp-6); color: var(--text-muted); }
 button.block { width: 100%; min-height: 40px; }
+
+/* ==========================================================================
+   Applications list
+   ========================================================================== */
+.hint { margin: 0 0 var(--sp-3); }
+.empty { padding: var(--sp-8); text-align: center; color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+.muted { color: var(--text-muted); }
+.person { display: flex; align-items: center; gap: var(--sp-3); }
+.person a { font-weight: 600; }
+.badges { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1); }
+.bulk-bar { position: sticky; top: var(--sp-2); z-index: 5; padding: var(--sp-2) var(--sp-4); background: var(--brand-tint); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.cell-select { width: 1%; }
+
+/* On narrow screens each application becomes a card, so the stage is always visible. */
+@media (max-width: 767px) {
+  .bulk-bar { top: 60px; }
+  table.cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.cards, table.cards tbody { display: block; }
+  table.cards tr { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); }
+  table.cards tr:last-child { border-bottom: 0; }
+  table.cards td { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 0; border: 0; }
+  table.cards td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.cards td.cell-select { grid-row: 1; grid-column: 1; width: auto; align-self: start; }
+  table.cards td.cell-person { grid-row: 1; grid-column: 2; }
+  table.cards td.cell-person::before, table.cards td.cell-select::before { content: none; }
+  table.cards td[data-label] { grid-column: 1 / -1; }
+  table.cards:not(:has(.cell-select)) td.cell-person { grid-column: 1 / -1; }
+}

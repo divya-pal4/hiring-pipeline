@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from './api.js'
 import { useAuth } from './AuthContext.jsx'
+import { Avatar, PageHeader, RejectedBadge, StageBadge } from './components.jsx'
 import { date, label, STAGES } from './format.js'
 
 const FILTER_KEYS = ['q', 'job_opening_id', 'stage', 'source', 'rejected', 'sort', 'order', 'page', 'page_size']
@@ -93,8 +94,13 @@ export default function ApplicationsList() {
 
   return (
     <main>
-      <h1>{isRecruiter ? 'Applications' : 'My applications'}</h1>
-      {isRecruiter && <p><Link to="/applications/new">New application</Link></p>}
+      <PageHeader
+        title={isRecruiter ? 'Applications' : 'My applications'}
+        description={isRecruiter ? 'Search, filter and move candidates across every opening.' : 'The candidates you are on the interview panel for.'}
+      >
+        {isRecruiter && <a className="btn" href={`/api/applications/export.csv${exportQuery ? `?${exportQuery}` : ''}`} download>Export CSV</a>}
+        {isRecruiter && <Link className="btn primary" to="/applications/new">New application</Link>}
+      </PageHeader>
 
       <form
         className="filters"
@@ -104,7 +110,7 @@ export default function ApplicationsList() {
         }}
       >
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" aria-label="Search name or email" maxLength={100} />
-        <button type="submit">Search</button>
+        <button type="submit" className="primary">Search</button>
         <select value={query.job_opening_id ?? ''} onChange={(e) => update({ job_opening_id: e.target.value })} aria-label="Filter by opening">
           <option value="">All openings</option>
           {options.openings.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
@@ -118,7 +124,7 @@ export default function ApplicationsList() {
           {options.sources.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
         <select value={query.rejected ?? ''} onChange={(e) => update({ rejected: e.target.value })} aria-label="Filter by rejection">
-          <option value="">Rejected and active</option>
+          <option value="">All applications</option>
           <option value="false">Active only</option>
           <option value="true">Rejected only</option>
         </select>
@@ -131,35 +137,36 @@ export default function ApplicationsList() {
           <option value="desc">Descending</option>
           <option value="asc">Ascending</option>
         </select>
-        <button type="button" onClick={clearFilters} disabled={!hasFilters && !params.get('sort') && !params.get('order')}>Clear filters</button>
-        {isRecruiter && <a href={`/api/applications/export.csv${exportQuery ? `?${exportQuery}` : ''}`} download>Export CSV</a>}
+        {(hasFilters || params.get('sort') || params.get('order')) && (
+          <button type="button" className="ghost" onClick={clearFilters}>Clear filters</button>
+        )}
       </form>
-      {isRecruiter && <p><small>CSV export lists open applications only (not rejected, opening not archived) and uses the search, opening, stage, source and sort above.</small></p>}
+      {isRecruiter && <p className="hint"><small>CSV export lists open applications only (not rejected, opening not archived) and uses the search, opening, stage, source and sort above.</small></p>}
 
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && <p role="alert" className="banner error">{error}</p>}
 
       {isRecruiter && selected.size > 0 && (
-        <div className="actions" role="group" aria-label="Bulk actions">
-          <strong>{selected.size} selected</strong>{' '}
-          <button disabled={busy} onClick={() => runBulk('advance')}>Advance selected</button>{' '}
+        <div className="actions bulk-bar" role="group" aria-label="Bulk actions">
+          <strong>{selected.size} selected</strong>
+          <button className="primary" disabled={busy} onClick={() => runBulk('advance')}>Advance selected</button>
           {confirmReject ? (
             <>
-              Reject {selected.size} application{selected.size === 1 ? '' : 's'}?{' '}
-              <button disabled={busy} onClick={() => runBulk('reject')}>Yes, reject</button>{' '}
+              Reject {selected.size} application{selected.size === 1 ? '' : 's'}?
+              <button className="danger" disabled={busy} onClick={() => runBulk('reject')}>Yes, reject</button>
               <button onClick={() => setConfirmReject(false)}>Cancel</button>
             </>
           ) : (
-            <button disabled={busy} onClick={() => setConfirmReject(true)}>Reject selected</button>
-          )}{' '}
-          <button onClick={() => setSelected(new Set())}>Clear selection</button>
+            <button className="danger" disabled={busy} onClick={() => setConfirmReject(true)}>Reject selected</button>
+          )}
+          <button className="ghost" onClick={() => setSelected(new Set())}>Clear selection</button>
         </div>
       )}
 
       {bulkResult && <BulkResult result={bulkResult} onClose={() => setBulkResult(null)} />}
 
-      {!data && !error && <p>Loading...</p>}
+      {!data && !error && <p className="loading">Loading...</p>}
       {data && applications.length === 0 && (
-        <p>
+        <p className="empty">
           {pagination.total === 0 && hasFilters
             ? 'No applications match these filters.'
             : pagination.total > 0
@@ -202,7 +209,7 @@ function BulkResult({ result, onClose }) {
     <section className="bulk-result" aria-label="Bulk action result">
       <p>
         <strong>{action === 'advance' ? 'Advance' : 'Reject'}:</strong> {summary.succeeded} succeeded, {summary.refused} refused
-        {summary.errors > 0 && `, ${summary.errors} failed`} (of {summary.requested}). <button onClick={onClose}>Dismiss</button>
+        {summary.errors > 0 && `, ${summary.errors} failed`} (of {summary.requested}). <button className="small" onClick={onClose}>Dismiss</button>
       </p>
       <ul>
         {results.map((r) => (
@@ -218,7 +225,7 @@ function BulkResult({ result, onClose }) {
 export function ApplicationsTable({ applications, selectable = false, selected, onToggle, allSelected, onToggleAll }) {
   return (
     <div className="table-wrap">
-      <table>
+      <table className="cards">
         <thead>
           <tr>
             {selectable && <th><input type="checkbox" checked={allSelected} onChange={onToggleAll} aria-label="Select all on this page" /></th>}
@@ -229,13 +236,18 @@ export function ApplicationsTable({ applications, selectable = false, selected, 
           {applications.map((a) => (
             <tr key={a.id}>
               {selectable && (
-                <td><input type="checkbox" checked={selected.has(a.id)} onChange={() => onToggle(a.id)} aria-label={`Select ${a.candidate_name}`} /></td>
+                <td className="cell-select"><input type="checkbox" checked={selected.has(a.id)} onChange={() => onToggle(a.id)} aria-label={`Select ${a.candidate_name}`} /></td>
               )}
-              <td><Link to={`/applications/${a.id}`}>{a.candidate_name}</Link><br /><small>{a.candidate_email}</small></td>
-              <td>{a.opening_title}</td>
-              <td>{a.source}</td>
-              <td>{label(a.stage)}{a.is_rejected && <strong className="error"> (Rejected)</strong>}</td>
-              <td>{date(a.created_at)}</td>
+              <td className="cell-person">
+                <div className="person">
+                  <Avatar name={a.candidate_name} />
+                  <div><Link to={`/applications/${a.id}`}>{a.candidate_name}</Link><br /><small>{a.candidate_email}</small></div>
+                </div>
+              </td>
+              <td data-label="Opening" className="muted">{a.opening_title}</td>
+              <td data-label="Source" className="muted">{a.source}</td>
+              <td data-label="Stage"><span className="badges"><StageBadge stage={a.stage} />{a.is_rejected && <RejectedBadge />}</span></td>
+              <td data-label="Applied" className="muted">{date(a.created_at)}</td>
             </tr>
           ))}
         </tbody>
